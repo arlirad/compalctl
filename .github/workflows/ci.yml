@@ -51,7 +51,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y \
-            binutils clang cmake python3
+            binutils clang-19 cmake python3
 
       - name: Assemble Astia sysroot from astia-packages
         run: |
@@ -82,6 +82,7 @@ jobs:
         env:
           ASTIA_SYSROOT: ${{ github.workspace }}/astia-sysroot
           ASTIA_ARCH: x86_64
+          CXX: clang++-19
         run: sh packaging/astia/build.sh
 
       - name: Verify Astia executable
