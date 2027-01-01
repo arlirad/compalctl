@@ -9,28 +9,32 @@
 #include <stdexcept>
 
 namespace {
-
     std::string xml_value(const std::string& xml, const std::string& tag) {
         const std::regex pattern("<" + tag + ">(.*?)</" + tag + ">");
         std::smatch      match;
+
         if (std::regex_search(xml, match, pattern))
             return match[1].str();
+
         return {};
     }
 
     std::string trim(std::string value) {
         const auto first = value.find_first_not_of(" \t\r\n");
+
         if (first == std::string::npos)
             return {};
+
         const auto last = value.find_last_not_of(" \t\r\n");
+
         return value.substr(first, last - first + 1);
     }
-
 } // namespace
 
 RouterApi::RouterApi(const Config& config) : config_(config), curl_(curl_easy_init()) {
     if (!curl_)
         throw std::runtime_error("curl initialization failed");
+
     curl_easy_setopt(curl_, CURLOPT_FOLLOWLOCATION, 0L);
     curl_easy_setopt(curl_, CURLOPT_TIMEOUT, config_.timeout_seconds);
     curl_easy_setopt(curl_, CURLOPT_CONNECTTIMEOUT, config_.timeout_seconds);
@@ -45,7 +49,9 @@ RouterApi::~RouterApi() {
 
 void RouterApi::login() {
     request("/common_page/login.html", {}, false);
+
     const std::string token = session_token_;
+
     if (token.empty())
         throw std::runtime_error("router did not issue a session token");
 
@@ -55,12 +61,15 @@ void RouterApi::login() {
                                    {"Username", "NULL"},
                                    {"Password", config_.password}},
                                   true);
+
     if (response.find("successful") == std::string::npos)
         throw std::runtime_error("router login failed");
 
     const auto sid_position = response.find("SID=");
+
     if (sid_position != std::string::npos) {
         const auto sid = trim(response.substr(sid_position + 4));
+
         if (!sid.empty())
             sid_ = sid;
     }
@@ -72,15 +81,19 @@ std::vector<Reservation> RouterApi::reservations() {
     std::vector<Reservation> result;
     const std::regex         item(
         R"(<ReserveIpadrr>\s*<MacAddress>([^<]+)</MacAddress>\s*<LeasedIP>([^<]+)</LeasedIP>)");
+
     for (std::sregex_iterator it(response.begin(), response.end(), item), end; it != end;
-         ++it)
+         ++it) {
         result.push_back({(*it)[1].str(), (*it)[2].str()});
+    }
+
     return result;
 }
 
 WirelessStatus RouterApi::wireless_status() {
     const auto response =
         request("/xml/getter.xml", {{"token", token()}, {"fun", "300"}}, true);
+
     return {xml_value(response, "Bandmode"),
             xml_value(response, "Model"),
             xml_value(response, "SSID2G"),
@@ -98,12 +111,14 @@ WirelessStatus RouterApi::wireless_status() {
 WirelessSecurity RouterApi::wireless_security() {
     const auto response =
         request("/xml/getter.xml", {{"token", token()}, {"fun", "317"}}, true);
+
     return {xml_value(response, "PreSharedKey2g"), xml_value(response, "PreSharedKey5g")};
 }
 
 WpsStatus RouterApi::wps_status() {
     const auto response =
         request("/xml/getter.xml", {{"token", token()}, {"fun", "309"}}, true);
+
     return {xml_value(response, "WpsEnable24G"), xml_value(response, "WpsEnable5G"),
             xml_value(response, "WpsEnablePBC"), xml_value(response, "WpsMethod24G"),
             xml_value(response, "WpsMethod5G")};
@@ -113,6 +128,7 @@ void RouterApi::set_wireless_password(const std::string& band,
                                       const std::string& password) {
     if (band != "2g" && band != "5g")
         throw std::runtime_error("wireless band must be 2g or 5g");
+
     if (password.size() < 8 || password.size() > 63)
         throw std::runtime_error("Wi-Fi password must contain 8 to 63 characters");
 
@@ -134,6 +150,7 @@ void RouterApi::set_wireless_password(const std::string& band,
                                    {"wlWpaalg2g", "3"},
                                    {"wlWpaalg5g", "3"}},
                                   true);
+
     if (!trim(response).empty())
         throw std::runtime_error("router rejected the Wi-Fi password change: " +
                                  trim(response));
@@ -149,6 +166,7 @@ void RouterApi::set_wps(bool enabled) {
                                           {"checkbutton", "1"},
                                           {"wlWpsEnablePBC", enabled ? "1" : "2"}},
                                          true);
+
     if (!trim(response).empty())
         throw std::runtime_error("router rejected the WPS change: " + trim(response));
 }
@@ -159,6 +177,7 @@ void RouterApi::change_reservation(std::string_view action, const std::string& i
         std::string(action) + "," + ip + "," + uppercase(mac) + ";";
     const auto response = request(
         "/xml/setter.xml", {{"token", token()}, {"fun", "148"}, {"data", setting}}, true);
+
     if (!trim(response).empty())
         throw std::runtime_error("router rejected the DHCP reservation change: " +
                                  trim(response));
@@ -170,7 +189,9 @@ std::string RouterApi::token() const {
 
 size_t RouterApi::append_body(char* data, size_t size, size_t count, void* user) {
     auto* body = static_cast<std::string*>(user);
+
     body->append(data, size * count);
+
     return size * count;
 }
 
@@ -178,12 +199,15 @@ size_t RouterApi::capture_header(char* data, size_t size, size_t count, void* us
     auto*             self = static_cast<RouterApi*>(user);
     const std::string line(data, size * count);
     const std::string prefix = "Set-Cookie: sessionToken=";
+
     if (line.rfind(prefix, 0) == 0) {
         const auto end = line.find(';', prefix.size());
+
         self->session_token_ =
             line.substr(prefix.size(), end == std::string::npos ? std::string::npos
                                                                 : end - prefix.size());
     }
+
     return size * count;
 }
 
@@ -193,6 +217,7 @@ RouterApi::request(const std::string&                                      path,
                    bool                                                    post) {
     const std::string url = config_.scheme + "://" + config_.host + path;
     std::string       body;
+
     curl_easy_setopt(curl_, CURLOPT_FOLLOWLOCATION, 0L);
     curl_easy_setopt(curl_, CURLOPT_TIMEOUT, config_.timeout_seconds);
     curl_easy_setopt(curl_, CURLOPT_CONNECTTIMEOUT, config_.timeout_seconds);
@@ -208,56 +233,75 @@ RouterApi::request(const std::string&                                      path,
             ? (sid_.empty() ? std::string{} : "SID=" + sid_)
             : (sid_.empty() ? "sessionToken=" + session_token_
                             : "sessionToken=" + session_token_ + "; SID=" + sid_);
+
     curl_easy_setopt(curl_, CURLOPT_HEADERFUNCTION, capture_header);
     curl_easy_setopt(curl_, CURLOPT_HEADERDATA, this);
     curl_easy_setopt(curl_, CURLOPT_HTTPHEADER, nullptr);
 
     struct curl_slist* headers = nullptr;
+
     headers = curl_slist_append(headers, "Accept: text/plain, */*; q=0.01");
     headers = curl_slist_append(headers,
                                 "Accept-Language: pl-PL,pl;q=0.9,en-US;q=0.8,en;q=0.7");
     headers = curl_slist_append(
         headers, ("Origin: " + config_.scheme + "://" + config_.host).c_str());
+
     const std::string referer =
         config_.scheme + "://" + config_.host +
         (path == "/xml/setter.xml" ? "/common_page/login.html" : "/");
+
     headers = curl_slist_append(headers, ("Referer: " + referer).c_str());
     headers = curl_slist_append(headers, "X-Requested-With: XMLHttpRequest");
+
     if (!cookie_header.empty())
         headers = curl_slist_append(headers, ("Cookie: " + cookie_header).c_str());
+
     curl_easy_setopt(curl_, CURLOPT_HTTPHEADER, headers);
 
     std::string encoded;
+
     if (!post) {
         curl_easy_setopt(curl_, CURLOPT_HTTPGET, 1L);
     }
     else {
         curl_easy_setopt(curl_, CURLOPT_POST, 1L);
+
         for (const auto& [key, value] : fields) {
             char* escaped_key   = curl_easy_escape(curl_, key.c_str(), 0);
             char* escaped_value = curl_easy_escape(curl_, value.c_str(), 0);
+
             if (!encoded.empty())
                 encoded += '&';
+
             encoded += escaped_key;
             encoded += '=';
             encoded += escaped_value;
+
             curl_free(escaped_key);
             curl_free(escaped_value);
         }
+
         curl_easy_setopt(curl_, CURLOPT_POSTFIELDS, encoded.c_str());
+
         headers = curl_slist_append(
             headers, "Content-Type: application/x-www-form-urlencoded; charset=UTF-8");
+
         curl_easy_setopt(curl_, CURLOPT_HTTPHEADER, headers);
     }
 
     const CURLcode result = curl_easy_perform(curl_);
+
     long           status = 0;
+
     curl_easy_getinfo(curl_, CURLINFO_RESPONSE_CODE, &status);
     curl_slist_free_all(headers);
+
     if (result != CURLE_OK)
         throw std::runtime_error(
             path + ": router request failed: " + curl_easy_strerror(result));
+
     if (status < 200 || status >= 400)
         throw std::runtime_error("router returned HTTP " + std::to_string(status));
+
     return body;
 }

@@ -6,7 +6,6 @@
 #include <stdexcept>
 
 namespace {
-
     void print_status(const WirelessStatus& status) {
         std::cout << "band_mode: " << status.band_mode << '\n'
                   << "model: " << status.model << '\n'
@@ -40,32 +39,40 @@ namespace {
                                      : (security.password_5g.empty() ? "unset" : "set"))
                   << '\n';
     }
-
 }
 
 int run_wlan(const Config& config, const std::vector<std::string>& args) {
     if (args.empty() || args[0] == "status") {
         if (args.size() > 1)
             throw std::runtime_error("wlan status takes no arguments");
+
         RouterApi api(config);
+
         api.login();
         print_status(api.wireless_status());
+
         return 0;
     }
 
     if (args[0] == "security") {
         if (args.size() == 2 && (args[1] == "status" || args[1] == "show-passwords")) {
             RouterApi api(config);
+
             api.login();
             print_security(api.wireless_security(), args[1] == "show-passwords");
+
             return 0;
         }
+
         if (args.size() == 4 && args[1] == "set-password") {
             RouterApi api(config);
+
             api.login();
             api.set_wireless_password(args[2], args[3]);
+
             return 0;
         }
+
         throw std::runtime_error("usage: compalctl wlan security "
                                  "status|show-passwords|set-password BAND PASSWORD");
     }
@@ -75,15 +82,12 @@ int run_wlan(const Config& config, const std::vector<std::string>& args) {
                                  "status|wps enable|wps disable");
 
     RouterApi api(config);
+
     api.login();
-    if (args[1] == "status") {
-        print_wps(api.wps_status());
-    }
-    else if (args[1] == "enable" || args[1] == "disable") {
-        api.set_wps(args[1] == "enable");
-    }
-    else {
-        throw std::runtime_error("unknown WPS command: " + args[1]);
-    }
+
+    if (args[1] == "status") print_wps(api.wps_status());
+    else if (args[1] == "enable" || args[1] == "disable") api.set_wps(args[1] == "enable");
+    else throw std::runtime_error("unknown WPS command: " + args[1]);
+
     return 0;
 }
