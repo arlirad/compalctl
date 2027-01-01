@@ -85,9 +85,12 @@ int run_wlan(const Config& config, const std::vector<std::string>& args) {
 
     api.login();
 
-    if (args[1] == "status") print_wps(api.wps_status());
-    else if (args[1] == "enable" || args[1] == "disable") api.set_wps(args[1] == "enable");
-    else throw std::runtime_error("unknown WPS command: " + args[1]);
+    if (args[1] == "status")
+        print_wps(api.wps_status());
+    else if (args[1] == "enable" || args[1] == "disable")
+        api.set_wps(args[1] == "enable");
+    else
+        throw std::runtime_error("unknown WPS command: " + args[1]);
 
     return 0;
 }
