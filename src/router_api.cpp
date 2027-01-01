@@ -164,6 +164,51 @@ std::vector<Client> RouterApi::clients() {
     return result;
 }
 
+RouterStatus RouterApi::router_status() {
+    const auto global =
+        request("/xml/getter.xml", {{"token", token()}, {"fun", "1"}}, true);
+    const auto system =
+        request("/xml/getter.xml", {{"token", token()}, {"fun", "2"}}, true);
+    const auto wan =
+        request("/xml/getter.xml", {{"token", token()}, {"fun", "107"}}, true);
+    const auto downstream =
+        request("/xml/getter.xml", {{"token", token()}, {"fun", "10"}}, true);
+    const auto upstream =
+        request("/xml/getter.xml", {{"token", token()}, {"fun", "11"}}, true);
+
+    RouterStatus     status{xml_value(global, "SwVersion"),
+                        xml_value(system, "cm_system_uptime"),
+                        xml_value(system, "cm_network_access"),
+                        xml_value(system, "cm_docsis_mode"),
+                        xml_value(wan, "WanIP"),
+                        xml_value(wan, "gateway_address"),
+                        xml_value(wan, "WanMAC"),
+                            {},
+                            {}};
+    const std::regex downstream_pattern(R"(<downstream>([\s\S]*?)</downstream>)");
+    const std::regex upstream_pattern(R"(<upstream>([\s\S]*?)</upstream>)");
+
+    for (std::sregex_iterator
+             it(downstream.begin(), downstream.end(), downstream_pattern),
+         end;
+         it != end; ++it) {
+        const auto& block = (*it)[1].str();
+        status.downstream.push_back(
+            {xml_value_in_block(block, "freq"), xml_value_in_block(block, "pow"),
+             xml_value_in_block(block, "mod"), xml_value_in_block(block, "chid")});
+    }
+
+    for (std::sregex_iterator it(upstream.begin(), upstream.end(), upstream_pattern), end;
+         it != end; ++it) {
+        const auto& block = (*it)[1].str();
+        status.upstream.push_back(
+            {xml_value_in_block(block, "freq"), xml_value_in_block(block, "power"),
+             xml_value_in_block(block, "mod"), xml_value_in_block(block, "usid")});
+    }
+
+    return status;
+}
+
 WpsStatus RouterApi::wps_status() {
     const auto response =
         request("/xml/getter.xml", {{"token", token()}, {"fun", "309"}}, true);

@@ -15,6 +15,7 @@ configuration in a local YAML file.
  - **Wireless security**: Check, display, or change the 2.4 GHz and 5 GHz Wi-Fi passwords.
  - **Guest Wi-Fi**: Inspect, enable, disable, or change the guest network password.
  - **Connected clients**: List attached clients with IPv4, MAC, interface, and hostname.
+ - **Router status**: Show firmware, uptime, WAN state, and DOCSIS signal channels.
  - **WPS control**: Inspect or enable and disable push button WPS.
  - **YAML configuration**: Stores the router host, scheme, password, and
    request timeout in a human readable file.
@@ -37,6 +38,7 @@ verbs:
  - `src/validation.*`: IPv4 and MAC address validation helpers.
  - `src/verb/dhcp/`: DHCP commands and reservation operations.
  - `src/verb/wlan.*`: Wireless status and WPS commands.
+ - `src/verb/router.*`: Router status and signal commands.
 
 
 # Configuration example
@@ -87,6 +89,7 @@ $EDITOR ~/.config/compalctl/config.yaml
 ./build/compalctl wlan guest status
 ./build/compalctl wlan clients
 ./build/compalctl wlan wps status
+./build/compalctl router status
 ```
 
 Use an alternate configuration file with:

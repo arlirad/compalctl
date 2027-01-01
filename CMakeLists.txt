@@ -16,6 +16,7 @@ add_executable(compalctl
     src/router_api.cpp
     src/validation.cpp
     src/verb/dhcp/dhcp.cpp
+    src/verb/router.cpp
     src/verb/wlan.cpp
 )
 target_include_directories(compalctl PRIVATE src)

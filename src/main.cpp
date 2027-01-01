@@ -1,5 +1,6 @@
 #include "config.hpp"
 #include "verb/dhcp/dhcp.hpp"
+#include "verb/router.hpp"
 #include "verb/wlan.hpp"
 
 #include <curl/curl.h>
@@ -15,7 +16,8 @@ namespace {
         out << "Usage:\n"
             << "  compalctl [--config PATH] dhcp static list\n"
             << "  compalctl [--config PATH] dhcp static add IP MAC\n"
-            << "  compalctl [--config PATH] dhcp static delete IP MAC\n";
+            << "  compalctl [--config PATH] dhcp static delete IP MAC\n"
+            << "  compalctl [--config PATH] router status\n";
     }
 
     int run(int argc, char** argv) {
@@ -50,6 +52,9 @@ namespace {
             }
             else if (args[0] == "wlan") {
                 result = run_wlan(config, {args.begin() + 1, args.end()});
+            }
+            else if (args[0] == "router") {
+                result = run_router(config, {args.begin() + 1, args.end()});
             }
             else {
                 usage(std::cerr);

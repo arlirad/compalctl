@@ -51,6 +51,25 @@ struct Client {
     std::string interface;
 };
 
+struct SignalChannel {
+    std::string frequency;
+    std::string power;
+    std::string modulation;
+    std::string channel_id;
+};
+
+struct RouterStatus {
+    std::string                firmware;
+    std::string                uptime;
+    std::string                network_access;
+    std::string                docsis_mode;
+    std::string                wan_ipv4;
+    std::string                gateway;
+    std::string                wan_mac;
+    std::vector<SignalChannel> downstream;
+    std::vector<SignalChannel> upstream;
+};
+
 struct WpsStatus {
     std::string enabled_2g;
     std::string enabled_5g;
@@ -71,6 +90,7 @@ class RouterApi {
     WirelessSecurity         wireless_security();
     GuestNetwork             guest_network();
     std::vector<Client>      clients();
+    RouterStatus             router_status();
     WpsStatus                wps_status();
     void                     set_wps(bool enabled);
     void set_wireless_password(const std::string& band, const std::string& password);
