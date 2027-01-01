@@ -4,6 +4,8 @@ _compalctl() {
     _arguments -C \
         '(-h --help)'{-h,--help}'[show help]' \
         '--json[emit JSON output]' \
+        '--read-only[reject router mutations]' \
+        '--version[show the version]' \
         '--config=[configuration file]:configuration file:_files' \
         '1:command:->command' \
         '*:arguments:->arguments'

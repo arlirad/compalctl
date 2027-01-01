@@ -12,7 +12,7 @@ _compalctl()
     fi
 
     if [[ $cur == --* ]]; then
-        COMPREPLY=($(compgen -W "--config --json --help" -- "$cur"))
+        COMPREPLY=($(compgen -W "--config --json --read-only --version --help" -- "$cur"))
         return
     fi
 

@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/arlirad/compalctl/blob/main/docs/compalctl-output.schema.json",
+  "title": "compalctl JSON output",
+  "oneOf": [
+    { "$ref": "#/$defs/routerStatus" },
+    { "$ref": "#/$defs/routerHealth" },
+    { "$ref": "#/$defs/wlanStatus" },
+    { "$ref": "#/$defs/wpsStatus" },
+    { "$ref": "#/$defs/securityStatus" },
+    { "$ref": "#/$defs/guestStatus" },
+    { "$ref": "#/$defs/clients" },
+    { "$ref": "#/$defs/reservations" },
+    { "$ref": "#/$defs/actionResult" }
+  ],
+  "$defs": {
+    "channel": {
+      "type": "object",
+      "required": ["frequency", "power", "modulation", "channel_id"],
+      "properties": {
+        "frequency": { "type": "string" },
+        "power": { "type": "string" },
+        "modulation": { "type": "string" },
+        "channel_id": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "wan": {
+      "type": "object",
+      "required": ["ipv4", "gateway", "mac"],
+      "properties": {
+        "ipv4": { "type": "string" },
+        "gateway": { "type": "string" },
+        "mac": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "routerStatus": {
+      "type": "object",
+      "required": ["firmware", "uptime", "network_access", "docsis_mode", "wan", "downstream", "upstream"],
+      "properties": {
+        "firmware": { "type": "string" },
+        "uptime": { "type": "string" },
+        "network_access": { "type": "string" },
+        "docsis_mode": { "type": "string" },
+        "wan": { "$ref": "#/$defs/wan" },
+        "downstream": { "type": "array", "items": { "$ref": "#/$defs/channel" } },
+        "upstream": { "type": "array", "items": { "$ref": "#/$defs/channel" } }
+      },
+      "additionalProperties": false
+    },
+    "routerHealth": {
+      "type": "object",
+      "required": ["status", "firmware", "uptime", "network_access", "docsis_mode", "wan", "wireless", "clients", "signals"],
+      "properties": {
+        "status": { "enum": ["ok", "degraded"] },
+        "firmware": { "type": "string" },
+        "uptime": { "type": "string" },
+        "network_access": { "type": "string" },
+        "docsis_mode": { "type": "string" },
+        "wan": { "$ref": "#/$defs/wan" },
+        "wireless": {
+          "type": "object",
+          "required": ["2.4GHz", "5GHz"],
+          "properties": {
+            "2.4GHz": { "$ref": "#/$defs/wirelessBand" },
+            "5GHz": { "$ref": "#/$defs/wirelessBand" }
+          },
+          "additionalProperties": false
+        },
+        "clients": { "type": "integer", "minimum": 0 },
+        "signals": {
+          "type": "object",
+          "required": ["downstream_channels", "upstream_channels"],
+          "properties": {
+            "downstream_channels": { "type": "integer", "minimum": 0 },
+            "upstream_channels": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "wirelessBand": {
+      "type": "object",
+      "required": ["enabled", "ssid"],
+      "properties": {
+        "enabled": { "type": "string" },
+        "ssid": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "wlanStatus": {
+      "type": "object",
+      "required": ["band_mode", "model", "2.4GHz", "5GHz"],
+      "properties": {
+        "band_mode": { "type": "string" },
+        "model": { "type": "string" },
+        "2.4GHz": { "$ref": "#/$defs/wlanBand" },
+        "5GHz": { "$ref": "#/$defs/wlanBand" }
+      },
+      "additionalProperties": false
+    },
+    "wlanBand": {
+      "type": "object",
+      "required": ["enabled", "ssid", "channel", "bandwidth"],
+      "properties": {
+        "enabled": { "type": "string" },
+        "ssid": { "type": "string" },
+        "channel": { "type": "string" },
+        "bandwidth": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "wpsStatus": {
+      "type": "object",
+      "required": ["2.4GHz", "5GHz", "push_button"],
+      "properties": {
+        "2.4GHz": { "$ref": "#/$defs/wpsBand" },
+        "5GHz": { "$ref": "#/$defs/wpsBand" },
+        "push_button": {
+          "type": "object",
+          "required": ["enabled"],
+          "properties": { "enabled": { "type": "string" } },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "wpsBand": {
+      "type": "object",
+      "required": ["enabled", "method"],
+      "properties": {
+        "enabled": { "type": "string" },
+        "method": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "securityStatus": {
+      "type": "object",
+      "required": ["2.4GHz", "5GHz"],
+      "properties": {
+        "2.4GHz": { "$ref": "#/$defs/password" },
+        "5GHz": { "$ref": "#/$defs/password" }
+      },
+      "additionalProperties": false
+    },
+    "password": {
+      "type": "object",
+      "required": ["password"],
+      "properties": { "password": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "guestStatus": {
+      "type": "object",
+      "required": ["enabled", "ssid", "password"],
+      "properties": {
+        "enabled": { "type": "string" },
+        "ssid": { "type": "string" },
+        "password": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "clients": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ipv4", "mac", "interface", "hostname"],
+        "properties": {
+          "ipv4": { "type": "string" },
+          "mac": { "type": "string" },
+          "interface": { "type": "string" },
+          "hostname": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "reservations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ip", "mac"],
+        "properties": {
+          "ip": { "type": "string" },
+          "mac": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "actionResult": {
+      "type": "object",
+      "required": ["ok", "action"],
+      "properties": {
+        "ok": { "const": true },
+        "action": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

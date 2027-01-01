@@ -14,22 +14,54 @@
 namespace {
     void usage(std::ostream& out) {
         out << "Usage:\n"
-            << "  compalctl [--config PATH] dhcp static list\n"
-            << "  compalctl [--config PATH] dhcp static add IP MAC\n"
-            << "  compalctl [--config PATH] dhcp static delete IP MAC\n"
-            << "  compalctl [--config PATH] router status\n"
-            << "  compalctl [--config PATH] reboot [--json]\n";
+            << "  compalctl [--config PATH] [--json] [--read-only] COMMAND\n"
+            << "\n"
+            << "Options:\n"
+            << "  --config PATH   use an alternate YAML configuration\n"
+            << "  --json          emit machine-readable JSON\n"
+            << "  --read-only     reject commands that change router settings\n"
+            << "  --version       show the version\n"
+            << "  --help          show this help\n";
+    }
+
+    bool mutates_router(const std::vector<std::string>& args) {
+        if (args.empty())
+            return false;
+
+        if (args[0] == "reboot")
+            return true;
+
+        if (args[0] == "dhcp")
+            return args.size() >= 2 && args[1] == "static" && args.size() >= 3 &&
+                   (args[2] == "add" || args[2] == "delete");
+
+        if (args[0] != "wlan" || args.size() < 2)
+            return false;
+
+        if (args[1] == "security")
+            return args.size() >= 3 && args[2] == "set-password";
+
+        if (args[1] == "guest")
+            return args.size() >= 3 && (args[2] == "enable" || args[2] == "disable" ||
+                                        args[2] == "set-password");
+
+        return args[1] == "wps" && args.size() >= 3 &&
+               (args[2] == "enable" || args[2] == "disable");
     }
 
     int run(int argc, char** argv) {
         std::filesystem::path    config_path = default_config_path();
         std::vector<std::string> args;
 
-        bool json = false;
+        bool json      = false;
+        bool read_only = false;
 
         for (int i = 1; i < argc; ++i) {
             if (std::string(argv[i]) == "--json") {
                 json = true;
+            }
+            else if (std::string(argv[i]) == "--read-only") {
+                read_only = true;
             }
             else if (std::string(argv[i]) == "--config") {
                 if (++i >= argc)
@@ -39,6 +71,11 @@ namespace {
             }
             else if (std::string(argv[i]) == "--help" || std::string(argv[i]) == "-h") {
                 usage(std::cout);
+
+                return 0;
+            }
+            else if (std::string(argv[i]) == "--version") {
+                std::cout << "compalctl " << COMPALCTL_VERSION << '\n';
 
                 return 0;
             }
@@ -52,6 +89,10 @@ namespace {
 
             return 2;
         }
+
+        if (read_only && mutates_router(args))
+            throw std::runtime_error(
+                "--read-only blocks a command that changes router settings");
 
         const Config config = load_config(config_path);
 

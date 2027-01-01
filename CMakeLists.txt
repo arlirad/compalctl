@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(compalctl LANGUAGES CXX)
+project(compalctl VERSION 0.1.0 LANGUAGES CXX)
 
 include(CTest)
 
@@ -24,6 +24,7 @@ add_executable(compalctl
 target_include_directories(compalctl PRIVATE src)
 target_link_libraries(compalctl PRIVATE CURL::libcurl yaml-cpp::yaml-cpp)
 target_compile_options(compalctl PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_definitions(compalctl PRIVATE COMPALCTL_VERSION="${PROJECT_VERSION}")
 
 if(BUILD_TESTING)
     add_test(NAME compalctl_help COMMAND compalctl --help)
@@ -36,3 +37,5 @@ install(FILES completions/compalctl.bash
         DESTINATION ${CMAKE_INSTALL_DATADIR}/bash-completion/completions)
 install(FILES completions/_compalctl
         DESTINATION ${CMAKE_INSTALL_DATADIR}/zsh/site-functions)
+install(FILES docs/JSON.md docs/compalctl-output.schema.json
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/compalctl/docs)

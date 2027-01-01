@@ -20,6 +20,9 @@ configuration in a local YAML file.
  - **Immediate reboot**: Restart the modem through its management API.
  - **JSON output**: Add `--json` to read commands for machine readable output.
  - **Shell completion**: Bash and Zsh completions are included and installed by CMake.
+ - **Version and safety flags**: Show the version and block mutations with `--read-only`.
+ - **JSON schema**: Stable output shapes are documented in `docs/JSON.md`.
+ - **Config validation**: Startup errors identify the invalid field and file.
  - **WPS control**: Inspect or enable and disable push button WPS.
  - **YAML configuration**: Stores the router host, scheme, password, and
    request timeout in a human readable file.
@@ -98,6 +101,8 @@ $EDITOR ~/.config/compalctl/config.yaml
 ./build/compalctl --json router status
 ./build/compalctl --json router health
 ./build/compalctl reboot
+./build/compalctl --version
+./build/compalctl --read-only router status
 ```
 
 Use an alternate configuration file with:
@@ -119,6 +124,8 @@ sudo cmake --install build
 The Bash completion is installed under
 `share/bash-completion/completions/compalctl`, and the Zsh completion is
 installed under `share/zsh/site-functions/_compalctl`.
+The JSON schema and its command mapping are installed under
+`share/compalctl/docs`.
 
 For a local build without installation:
 
