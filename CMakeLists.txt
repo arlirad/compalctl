@@ -32,3 +32,7 @@ endif()
 include(GNUInstallDirs)
 install(TARGETS compalctl RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES config.example.yaml DESTINATION share/compalctl)
+install(FILES completions/compalctl.bash
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/bash-completion/completions)
+install(FILES completions/_compalctl
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/zsh/site-functions)

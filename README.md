@@ -18,6 +18,7 @@ configuration in a local YAML file.
  - **Router status**: Show firmware, uptime, WAN state, and DOCSIS signal channels.
  - **Immediate reboot**: Restart the modem through its management API.
  - **JSON output**: Add `--json` to read commands for machine readable output.
+ - **Shell completion**: Bash and Zsh completions are included and installed by CMake.
  - **WPS control**: Inspect or enable and disable push button WPS.
  - **YAML configuration**: Stores the router host, scheme, password, and
    request timeout in a human readable file.
@@ -100,6 +101,28 @@ Use an alternate configuration file with:
 
 ```bash
 ./build/compalctl --config ./router.yaml dhcp static list
+```
+
+## Installation and shell completion
+
+Install the executable, example configuration, and completions with:
+
+```bash
+cmake -S . -B build
+cmake --build build
+sudo cmake --install build
+```
+
+The Bash completion is installed under
+`share/bash-completion/completions/compalctl`, and the Zsh completion is
+installed under `share/zsh/site-functions/_compalctl`.
+
+For a local build without installation:
+
+```bash
+source completions/compalctl.bash
+fpath=( "$PWD/completions" $fpath )
+autoload -Uz compinit && compinit
 ```
 
 ## Astia cross-build
