@@ -8,7 +8,14 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(CURL REQUIRED)
 find_package(yaml-cpp REQUIRED)
 
-add_executable(compalctl src/main.cpp)
+add_executable(compalctl
+    src/main.cpp
+    src/config.cpp
+    src/router_api.cpp
+    src/validation.cpp
+    src/verb/dhcp/dhcp.cpp
+)
+target_include_directories(compalctl PRIVATE src)
 target_link_libraries(compalctl PRIVATE CURL::libcurl yaml-cpp::yaml-cpp)
 target_compile_options(compalctl PRIVATE -Wall -Wextra -Wpedantic)
 

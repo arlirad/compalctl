@@ -1,28 +1,90 @@
-# compalctl
+# Overview
 
-A small C++ command line client for Compal CH7465 family gateways using the
-same XML API as the web panel.
+**compalctl** is a small C++ command line tool for managing Compal CH7465
+family cable modem routers through their direct XML API. It is intended to
+replace repetitive work in the web administration panel while keeping router
+configuration in a local YAML file.
 
-## Configuration
 
-Copy `config.example.yaml` to `~/.config/compalctl/config.yaml` and set:
+# Key Features
+
+ - **Direct router API**: Talks to the modem's `getter.xml` and `setter.xml`
+   endpoints through libcurl.
+ - **DHCP reservations**: List, add, and delete static IPv4 to MAC mappings.
+ - **YAML configuration**: Stores the router host, scheme, password, and
+   request timeout in a human readable file.
+ - **Session handling**: Performs the router login and maintains its session
+   token and SID for each command.
+ - **Input validation**: Validates IPv4 and MAC address syntax before changing
+   a reservation.
+ - **Modular commands**: Each top level verb lives under `src/verb/` and can be
+   extended independently.
+
+
+# Project structure
+
+The project keeps shared router and configuration code separate from command
+verbs:
+
+ - `src/main.cpp`: Global option parsing and top level command dispatch.
+ - `src/config.*`: YAML configuration loading and default path handling.
+ - `src/router_api.*`: HTTP, authentication, session, and Compal XML API code.
+ - `src/validation.*`: IPv4 and MAC address validation helpers.
+ - `src/verb/dhcp/`: DHCP commands and reservation operations.
+
+
+# Configuration example
+
+compalctl defaults to `~/.config/compalctl/config.yaml`. Set
+`XDG_CONFIG_HOME` to use another configuration root, or pass an explicit path
+with `--config`.
 
 ```yaml
+# ~/.config/compalctl/config.yaml
 host: 192.168.0.1
 scheme: http
-password: your-admin-password
+password: your-router-password
 timeout_seconds: 30
 ```
 
-The default path can be overridden with `--config PATH`.
+The repository includes the same template in `config.example.yaml`.
 
-## Commands
 
-```text
-compalctl dhcp static list
-compalctl dhcp static add IP MAC
-compalctl dhcp static delete IP MAC
+# Getting started
+
+1. Prerequisites: C++20 compiler, CMake 3.20 or newer, libcurl, and yaml-cpp.
+2. Configure and build:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
 ```
 
-`add` and `delete` validate IPv4 and MAC address syntax before sending the
-request. The tool performs no changes for `list`.
+3. Create the configuration file:
+
+```bash
+mkdir -p ~/.config/compalctl
+cp config.example.yaml ~/.config/compalctl/config.yaml
+$EDITOR ~/.config/compalctl/config.yaml
+```
+
+4. Run a command:
+
+```bash
+./build/compalctl dhcp static list
+./build/compalctl dhcp static add 192.168.0.50 AA:BB:CC:DD:EE:FF
+./build/compalctl dhcp static delete 192.168.0.50 AA:BB:CC:DD:EE:FF
+```
+
+Use an alternate configuration file with:
+
+```bash
+./build/compalctl --config ./router.yaml dhcp static list
+```
+
+
+# Contributing
+
+New router operations should be added as a verb module under `src/verb/`.
+Shared HTTP and authentication behavior belongs in `router_api.*`; command
+specific argument parsing belongs in the corresponding verb directory.
