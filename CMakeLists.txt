@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.20)
+project(compalctl LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+find_package(CURL REQUIRED)
+find_package(yaml-cpp REQUIRED)
+
+add_executable(compalctl src/main.cpp)
+target_link_libraries(compalctl PRIVATE CURL::libcurl yaml-cpp::yaml-cpp)
+target_compile_options(compalctl PRIVATE -Wall -Wextra -Wpedantic)
+
+include(GNUInstallDirs)
+install(TARGETS compalctl RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES config.example.yaml DESTINATION share/compalctl)
