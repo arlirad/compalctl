@@ -95,12 +95,48 @@ WirelessStatus RouterApi::wireless_status() {
             xml_value(response, "TransmissionMode5g")};
 }
 
+WirelessSecurity RouterApi::wireless_security() {
+    const auto response =
+        request("/xml/getter.xml", {{"token", token()}, {"fun", "317"}}, true);
+    return {xml_value(response, "PreSharedKey2g"), xml_value(response, "PreSharedKey5g")};
+}
+
 WpsStatus RouterApi::wps_status() {
     const auto response =
         request("/xml/getter.xml", {{"token", token()}, {"fun", "309"}}, true);
     return {xml_value(response, "WpsEnable24G"), xml_value(response, "WpsEnable5G"),
             xml_value(response, "WpsEnablePBC"), xml_value(response, "WpsMethod24G"),
             xml_value(response, "WpsMethod5G")};
+}
+
+void RouterApi::set_wireless_password(const std::string& band,
+                                      const std::string& password) {
+    if (band != "2g" && band != "5g")
+        throw std::runtime_error("wireless band must be 2g or 5g");
+    if (password.size() < 8 || password.size() > 63)
+        throw std::runtime_error("Wi-Fi password must contain 8 to 63 characters");
+
+    const auto        current     = wireless_status();
+    const auto        security    = wireless_security();
+    const std::string password_2g = band == "2g" ? password : security.password_2g;
+    const std::string password_5g = band == "5g" ? password : security.password_5g;
+    const auto response = request("/xml/setter.xml",
+                                  {{"token", token()},
+                                   {"fun", "321"},
+                                   {"wlBandMode2g", current.band_mode == "2" ? "2" : "1"},
+                                   {"wlBandMode5g", current.band_mode == "2" ? "2" : "1"},
+                                   {"wlSsid2g", current.ssid_2g},
+                                   {"wlSsid5g", current.ssid_5g},
+                                   {"wlPSkey2g", password_2g},
+                                   {"wlPSkey5g", password_5g},
+                                   {"wlSecurity2g", "8"},
+                                   {"wlSecurity5g", "8"},
+                                   {"wlWpaalg2g", "3"},
+                                   {"wlWpaalg5g", "3"}},
+                                  true);
+    if (!trim(response).empty())
+        throw std::runtime_error("router rejected the Wi-Fi password change: " +
+                                 trim(response));
 }
 
 void RouterApi::set_wps(bool enabled) {

@@ -30,6 +30,17 @@ namespace {
                   << "5GHz.method: " << status.method_5g << '\n';
     }
 
+    void print_security(const WirelessSecurity& security, bool show_passwords) {
+        std::cout << "2.4GHz.password: "
+                  << (show_passwords ? security.password_2g
+                                     : (security.password_2g.empty() ? "unset" : "set"))
+                  << '\n'
+                  << "5GHz.password: "
+                  << (show_passwords ? security.password_5g
+                                     : (security.password_5g.empty() ? "unset" : "set"))
+                  << '\n';
+    }
+
 }
 
 int run_wlan(const Config& config, const std::vector<std::string>& args) {
@@ -42,9 +53,26 @@ int run_wlan(const Config& config, const std::vector<std::string>& args) {
         return 0;
     }
 
+    if (args[0] == "security") {
+        if (args.size() == 2 && (args[1] == "status" || args[1] == "show-passwords")) {
+            RouterApi api(config);
+            api.login();
+            print_security(api.wireless_security(), args[1] == "show-passwords");
+            return 0;
+        }
+        if (args.size() == 4 && args[1] == "set-password") {
+            RouterApi api(config);
+            api.login();
+            api.set_wireless_password(args[2], args[3]);
+            return 0;
+        }
+        throw std::runtime_error("usage: compalctl wlan security "
+                                 "status|show-passwords|set-password BAND PASSWORD");
+    }
+
     if (args[0] != "wps" || args.size() != 2)
-        throw std::runtime_error(
-            "usage: compalctl wlan status|wps status|wps enable|wps disable");
+        throw std::runtime_error("usage: compalctl wlan status|security ...|wps "
+                                 "status|wps enable|wps disable");
 
     RouterApi api(config);
     api.login();

@@ -28,6 +28,11 @@ struct WirelessStatus {
     std::string transmission_mode_5g;
 };
 
+struct WirelessSecurity {
+    std::string password_2g;
+    std::string password_5g;
+};
+
 struct WpsStatus {
     std::string enabled_2g;
     std::string enabled_5g;
@@ -45,8 +50,10 @@ class RouterApi {
     void                     login();
     std::vector<Reservation> reservations();
     WirelessStatus           wireless_status();
+    WirelessSecurity         wireless_security();
     WpsStatus                wps_status();
     void                     set_wps(bool enabled);
+    void set_wireless_password(const std::string& band, const std::string& password);
     void change_reservation(std::string_view action, const std::string& ip,
                             const std::string& mac);
 
