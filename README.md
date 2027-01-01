@@ -95,6 +95,19 @@ Use an alternate configuration file with:
 ./build/compalctl --config ./router.yaml dhcp static list
 ```
 
+## Astia cross-build
+
+Against a sysroot assembled from `astia-packages` (libc, gcc/libstdc++, libcurl,
+mbedtls and yaml-cpp), build the native shared-library-linked executable with:
+
+```bash
+ASTIA_SYSROOT=/path/to/astia-sysroot ASTIA_ARCH=x86_64 sh packaging/astia/build.sh
+```
+
+The result is `build/astia/compalctl`; the same script supports `aarch64`,
+`armv7`, `i686` and `riscv64` when the corresponding sysroot and cross linker
+are installed.
+
 
 # Contributing
 
