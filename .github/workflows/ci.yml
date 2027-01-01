@@ -93,3 +93,4 @@ jobs:
           readelf -l "$binary" | grep -q '/lib/ld.astia.so'
           readelf -d "$binary" | grep -q 'libyaml-cpp.so.0.9'
           readelf -d "$binary" | grep -q 'libcurl.so'
+          ! readelf -d "$binary" | grep -q 'R[UN]*PATH'
