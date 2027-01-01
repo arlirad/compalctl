@@ -70,7 +70,7 @@ _compalctl()
         esac
         ;;
     router)
-        COMPREPLY=($(compgen -W "status" -- "$cur"))
+        COMPREPLY=($(compgen -W "status health" -- "$cur"))
         ;;
     reboot)
         COMPREPLY=()

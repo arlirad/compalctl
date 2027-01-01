@@ -16,6 +16,7 @@ configuration in a local YAML file.
  - **Guest Wi-Fi**: Inspect, enable, disable, or change the guest network password.
  - **Connected clients**: List attached clients with IPv4, MAC, interface, and hostname.
  - **Router status**: Show firmware, uptime, WAN state, and DOCSIS signal channels.
+ - **Router health**: Summarize WAN, Wi-Fi, clients, and signal channel health.
  - **Immediate reboot**: Restart the modem through its management API.
  - **JSON output**: Add `--json` to read commands for machine readable output.
  - **Shell completion**: Bash and Zsh completions are included and installed by CMake.
@@ -93,7 +94,9 @@ $EDITOR ~/.config/compalctl/config.yaml
 ./build/compalctl wlan clients
 ./build/compalctl wlan wps status
 ./build/compalctl router status
+./build/compalctl router health
 ./build/compalctl --json router status
+./build/compalctl --json router health
 ./build/compalctl reboot
 ```
 

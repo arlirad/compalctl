@@ -46,7 +46,7 @@ _compalctl() {
             esac
             ;;
         router)
-            _describe 'router command' '(status)'
+            _describe 'router command' '(status health)'
             ;;
         esac
         ;;
