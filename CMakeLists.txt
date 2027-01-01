@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(compalctl LANGUAGES CXX)
 
+include(CTest)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -19,6 +21,10 @@ add_executable(compalctl
 target_include_directories(compalctl PRIVATE src)
 target_link_libraries(compalctl PRIVATE CURL::libcurl yaml-cpp::yaml-cpp)
 target_compile_options(compalctl PRIVATE -Wall -Wextra -Wpedantic)
+
+if(BUILD_TESTING)
+    add_test(NAME compalctl_help COMMAND compalctl --help)
+endif()
 
 include(GNUInstallDirs)
 install(TARGETS compalctl RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

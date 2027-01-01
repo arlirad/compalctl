@@ -13,13 +13,15 @@ std::string uppercase(std::string value) {
 
 bool valid_ipv4(const std::string& value) {
     std::istringstream input(value);
-    std::string part;
-    int count = 0;
+    std::string        part;
+    int                count = 0;
     while (std::getline(input, part, '.')) {
         if (++count > 4 || part.empty() || part.size() > 3 ||
-            !std::all_of(part.begin(), part.end(), [](unsigned char c) { return std::isdigit(c); }))
+            !std::all_of(part.begin(), part.end(),
+                         [](unsigned char c) { return std::isdigit(c); }))
             return false;
-        if (std::stoi(part) > 255) return false;
+        if (std::stoi(part) > 255)
+            return false;
     }
     return count == 4;
 }

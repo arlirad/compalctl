@@ -26,8 +26,10 @@ int run_dhcp(const Config& config, const std::vector<std::string>& args) {
         return 0;
     }
 
-    if (!valid_ipv4(args[2])) throw std::runtime_error("invalid IPv4 address: " + args[2]);
-    if (!valid_mac(args[3])) throw std::runtime_error("invalid MAC address: " + args[3]);
+    if (!valid_ipv4(args[2]))
+        throw std::runtime_error("invalid IPv4 address: " + args[2]);
+    if (!valid_mac(args[3]))
+        throw std::runtime_error("invalid MAC address: " + args[3]);
     api.change_reservation(command == "add" ? "ADD" : "DEL", args[2], args[3]);
     return 0;
 }
