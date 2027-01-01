@@ -14,6 +14,29 @@ struct Reservation {
     std::string ip;
 };
 
+struct WirelessStatus {
+    std::string band_mode;
+    std::string model;
+    std::string ssid_2g;
+    std::string ssid_5g;
+    std::string enabled_2g;
+    std::string enabled_5g;
+    std::string channel_2g;
+    std::string channel_5g;
+    std::string bandwidth_2g;
+    std::string bandwidth_5g;
+    std::string transmission_mode_2g;
+    std::string transmission_mode_5g;
+};
+
+struct WpsStatus {
+    std::string enabled_2g;
+    std::string enabled_5g;
+    std::string enabled_pbc;
+    std::string method_2g;
+    std::string method_5g;
+};
+
 class RouterApi {
 public:
     explicit RouterApi(const Config& config);
@@ -22,6 +45,9 @@ public:
 
     void login();
     std::vector<Reservation> reservations();
+    WirelessStatus wireless_status();
+    WpsStatus wps_status();
+    void set_wps(bool enabled);
     void change_reservation(std::string_view action, const std::string& ip, const std::string& mac);
 
 private:

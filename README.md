@@ -11,6 +11,8 @@ configuration in a local YAML file.
  - **Direct router API**: Talks to the modem's `getter.xml` and `setter.xml`
    endpoints through libcurl.
  - **DHCP reservations**: List, add, and delete static IPv4 to MAC mappings.
+ - **Wireless status**: Inspect 2.4 GHz and 5 GHz state, SSIDs, channels, and bandwidth.
+ - **WPS control**: Inspect or enable and disable push button WPS.
  - **YAML configuration**: Stores the router host, scheme, password, and
    request timeout in a human readable file.
  - **Session handling**: Performs the router login and maintains its session
@@ -31,6 +33,7 @@ verbs:
  - `src/router_api.*`: HTTP, authentication, session, and Compal XML API code.
  - `src/validation.*`: IPv4 and MAC address validation helpers.
  - `src/verb/dhcp/`: DHCP commands and reservation operations.
+ - `src/verb/wlan.*`: Wireless status and WPS commands.
 
 
 # Configuration example
@@ -74,6 +77,8 @@ $EDITOR ~/.config/compalctl/config.yaml
 ./build/compalctl dhcp static list
 ./build/compalctl dhcp static add 192.168.0.50 AA:BB:CC:DD:EE:FF
 ./build/compalctl dhcp static delete 192.168.0.50 AA:BB:CC:DD:EE:FF
+./build/compalctl wlan status
+./build/compalctl wlan wps status
 ```
 
 Use an alternate configuration file with:

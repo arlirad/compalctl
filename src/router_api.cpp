@@ -10,6 +10,13 @@
 
 namespace {
 
+std::string xml_value(const std::string& xml, const std::string& tag) {
+    const std::regex pattern("<" + tag + ">(.*?)</" + tag + ">");
+    std::smatch match;
+    if (std::regex_search(xml, match, pattern)) return match[1].str();
+    return {};
+}
+
 std::string trim(std::string value) {
     const auto first = value.find_first_not_of(" \t\r\n");
     if (first == std::string::npos) return {};
@@ -54,6 +61,38 @@ std::vector<Reservation> RouterApi::reservations() {
     for (std::sregex_iterator it(response.begin(), response.end(), item), end; it != end; ++it)
         result.push_back({(*it)[1].str(), (*it)[2].str()});
     return result;
+}
+
+WirelessStatus RouterApi::wireless_status() {
+    const auto response = request("/xml/getter.xml", {{"token", token()}, {"fun", "300"}}, true);
+    return {
+        xml_value(response, "Bandmode"), xml_value(response, "Model"),
+        xml_value(response, "SSID2G"), xml_value(response, "SSID5G"),
+        xml_value(response, "BssEnable2g"), xml_value(response, "BssEnable5g"),
+        xml_value(response, "CurrentChannel2G"), xml_value(response, "CurrentChannel5G"),
+        xml_value(response, "BandWidth2G"), xml_value(response, "BandWidth5G"),
+        xml_value(response, "TransmissionMode2g"), xml_value(response, "TransmissionMode5g")
+    };
+}
+
+WpsStatus RouterApi::wps_status() {
+    const auto response = request("/xml/getter.xml", {{"token", token()}, {"fun", "309"}}, true);
+    return {
+        xml_value(response, "WpsEnable24G"), xml_value(response, "WpsEnable5G"),
+        xml_value(response, "WpsEnablePBC"), xml_value(response, "WpsMethod24G"),
+        xml_value(response, "WpsMethod5G")
+    };
+}
+
+void RouterApi::set_wps(bool enabled) {
+    const std::string value = enabled ? "1" : "4";
+    const auto response = request("/xml/setter.xml", {
+        {"token", token()}, {"fun", "320"}, {"wlWpsEnable", value},
+        {"wlWpsEnable5G", value}, {"checkbutton", "1"},
+        {"wlWpsEnablePBC", enabled ? "1" : "2"}
+    }, true);
+    if (!trim(response).empty())
+        throw std::runtime_error("router rejected the WPS change: " + trim(response));
 }
 
 void RouterApi::change_reservation(std::string_view action, const std::string& ip, const std::string& mac) {

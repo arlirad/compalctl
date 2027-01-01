@@ -1,5 +1,6 @@
 #include "config.hpp"
 #include "verb/dhcp/dhcp.hpp"
+#include "verb/wlan.hpp"
 
 #include <curl/curl.h>
 
@@ -44,6 +45,8 @@ int run(int argc, char** argv) {
         int result;
         if (args[0] == "dhcp") {
             result = run_dhcp(config, {args.begin() + 1, args.end()});
+        } else if (args[0] == "wlan") {
+            result = run_wlan(config, {args.begin() + 1, args.end()});
         } else {
             usage(std::cerr);
             result = 2;

@@ -14,6 +14,7 @@ add_executable(compalctl
     src/router_api.cpp
     src/validation.cpp
     src/verb/dhcp/dhcp.cpp
+    src/verb/wlan.cpp
 )
 target_include_directories(compalctl PRIVATE src)
 target_link_libraries(compalctl PRIVATE CURL::libcurl yaml-cpp::yaml-cpp)
