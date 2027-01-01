@@ -181,11 +181,11 @@ void RouterApi::set_guest_network(const std::string& action,
     if (action == "set-password" && (password.size() < 8 || password.size() > 63))
         throw std::runtime_error("guest Wi-Fi password must contain 8 to 63 characters");
 
-    const auto current  = guest_network();
+    const auto current = guest_network();
 
-    const bool enabled  = action == "enable"    ? true
-                          : action == "disable" ? false
-                                                : current.enabled == "1";
+    const bool enabled = action == "enable"    ? true
+                         : action == "disable" ? false
+                                               : current.enabled == "1";
 
     const auto response = request(
         "/xml/setter.xml",
