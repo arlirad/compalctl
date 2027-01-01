@@ -127,13 +127,15 @@ GuestNetwork RouterApi::guest_network() {
 
     for (std::sregex_iterator it(response.begin(), response.end(), interface_pattern),
          end;
-         it != end; ++it)
+         it != end; ++it) {
         interfaces.push_back((*it)[1].str());
+    }
 
     if (interfaces.size() < 3)
         throw std::runtime_error("router returned no guest network information");
 
     const auto& guest = interfaces[2];
+
     return {xml_value_in_block(guest, "Enable2G"),
             xml_value_in_block(guest, "BSSID2G"),
             xml_value_in_block(guest, "HideNetwork2G"),
@@ -152,6 +154,7 @@ std::vector<Client> RouterApi::clients() {
     for (std::sregex_iterator it(response.begin(), response.end(), client_pattern), end;
          it != end; ++it) {
         const auto& block = (*it)[1].str();
+
         result.push_back(
             {xml_value_in_block(block, "hostname"), xml_value_in_block(block, "MACAddr"),
              xml_value_in_block(block, "IPv4Addr"), xml_value_in_block(block, "IPv6Addr"),
@@ -179,9 +182,11 @@ void RouterApi::set_guest_network(const std::string& action,
         throw std::runtime_error("guest Wi-Fi password must contain 8 to 63 characters");
 
     const auto current  = guest_network();
+
     const bool enabled  = action == "enable"    ? true
                           : action == "disable" ? false
                                                 : current.enabled == "1";
+
     const auto response = request(
         "/xml/setter.xml",
         {{"token", token()},
