@@ -16,6 +16,8 @@ configuration in a local YAML file.
  - **Guest Wi-Fi**: Inspect, enable, disable, or change the guest network password.
  - **Connected clients**: List attached clients with IPv4, MAC, interface, and hostname.
  - **Router status**: Show firmware, uptime, WAN state, and DOCSIS signal channels.
+ - **Immediate reboot**: Restart the modem through its management API.
+ - **JSON output**: Add `--json` to read commands for machine readable output.
  - **WPS control**: Inspect or enable and disable push button WPS.
  - **YAML configuration**: Stores the router host, scheme, password, and
    request timeout in a human readable file.
@@ -90,6 +92,8 @@ $EDITOR ~/.config/compalctl/config.yaml
 ./build/compalctl wlan clients
 ./build/compalctl wlan wps status
 ./build/compalctl router status
+./build/compalctl --json router status
+./build/compalctl reboot
 ```
 
 Use an alternate configuration file with:

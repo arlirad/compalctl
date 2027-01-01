@@ -211,6 +211,14 @@ RouterStatus RouterApi::router_status() {
     return status;
 }
 
+void RouterApi::reboot() {
+    const auto response =
+        request("/xml/setter.xml", {{"token", token()}, {"fun", "8"}}, true);
+
+    if (!trim(response).empty())
+        throw std::runtime_error("router rejected the reboot request: " + trim(response));
+}
+
 WpsStatus RouterApi::wps_status() {
     const auto response =
         request("/xml/getter.xml", {{"token", token()}, {"fun", "309"}}, true);

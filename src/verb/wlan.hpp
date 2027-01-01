@@ -5,4 +5,4 @@
 #include <string>
 #include <vector>
 
-int run_wlan(const Config& config, const std::vector<std::string>& args);
+int run_wlan(const Config& config, const std::vector<std::string>& args, bool json);

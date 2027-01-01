@@ -1,5 +1,6 @@
 #include "config.hpp"
 #include "verb/dhcp/dhcp.hpp"
+#include "verb/reboot.hpp"
 #include "verb/router.hpp"
 #include "verb/wlan.hpp"
 
@@ -16,15 +17,21 @@ namespace {
             << "  compalctl [--config PATH] dhcp static list\n"
             << "  compalctl [--config PATH] dhcp static add IP MAC\n"
             << "  compalctl [--config PATH] dhcp static delete IP MAC\n"
-            << "  compalctl [--config PATH] router status\n";
+            << "  compalctl [--config PATH] router status\n"
+            << "  compalctl [--config PATH] reboot [--json]\n";
     }
 
     int run(int argc, char** argv) {
         std::filesystem::path    config_path = default_config_path();
         std::vector<std::string> args;
 
+        bool json = false;
+
         for (int i = 1; i < argc; ++i) {
-            if (std::string(argv[i]) == "--config") {
+            if (std::string(argv[i]) == "--json") {
+                json = true;
+            }
+            else if (std::string(argv[i]) == "--config") {
                 if (++i >= argc)
                     throw std::runtime_error("--config requires a path");
 
@@ -54,13 +61,19 @@ namespace {
             int result;
 
             if (args[0] == "dhcp") {
-                result = run_dhcp(config, {args.begin() + 1, args.end()});
+                result = run_dhcp(config, {args.begin() + 1, args.end()}, json);
             }
             else if (args[0] == "wlan") {
-                result = run_wlan(config, {args.begin() + 1, args.end()});
+                result = run_wlan(config, {args.begin() + 1, args.end()}, json);
             }
             else if (args[0] == "router") {
-                result = run_router(config, {args.begin() + 1, args.end()});
+                result = run_router(config, {args.begin() + 1, args.end()}, json);
+            }
+            else if (args[0] == "reboot") {
+                if (args.size() != 1)
+                    throw std::runtime_error("reboot takes no arguments");
+
+                result = run_reboot(config, json);
             }
             else {
                 usage(std::cerr);

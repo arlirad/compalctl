@@ -13,10 +13,12 @@ find_package(yaml-cpp REQUIRED)
 add_executable(compalctl
     src/main.cpp
     src/config.cpp
+    src/json.cpp
     src/router_api.cpp
     src/validation.cpp
     src/verb/dhcp/dhcp.cpp
     src/verb/router.cpp
+    src/verb/reboot.cpp
     src/verb/wlan.cpp
 )
 target_include_directories(compalctl PRIVATE src)

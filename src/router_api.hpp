@@ -91,6 +91,7 @@ class RouterApi {
     GuestNetwork             guest_network();
     std::vector<Client>      clients();
     RouterStatus             router_status();
+    void                     reboot();
     WpsStatus                wps_status();
     void                     set_wps(bool enabled);
     void set_wireless_password(const std::string& band, const std::string& password);
