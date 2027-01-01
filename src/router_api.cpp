@@ -193,6 +193,7 @@ RouterStatus RouterApi::router_status() {
          end;
          it != end; ++it) {
         const auto& block = (*it)[1].str();
+
         status.downstream.push_back(
             {xml_value_in_block(block, "freq"), xml_value_in_block(block, "pow"),
              xml_value_in_block(block, "mod"), xml_value_in_block(block, "chid")});
@@ -201,6 +202,7 @@ RouterStatus RouterApi::router_status() {
     for (std::sregex_iterator it(upstream.begin(), upstream.end(), upstream_pattern), end;
          it != end; ++it) {
         const auto& block = (*it)[1].str();
+
         status.upstream.push_back(
             {xml_value_in_block(block, "freq"), xml_value_in_block(block, "power"),
              xml_value_in_block(block, "mod"), xml_value_in_block(block, "usid")});

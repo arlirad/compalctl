@@ -11,7 +11,6 @@
 #include <vector>
 
 namespace {
-
     void usage(std::ostream& out) {
         out << "Usage:\n"
             << "  compalctl [--config PATH] dhcp static list\n"
@@ -23,14 +22,17 @@ namespace {
     int run(int argc, char** argv) {
         std::filesystem::path    config_path = default_config_path();
         std::vector<std::string> args;
+
         for (int i = 1; i < argc; ++i) {
             if (std::string(argv[i]) == "--config") {
                 if (++i >= argc)
                     throw std::runtime_error("--config requires a path");
+
                 config_path = argv[i];
             }
             else if (std::string(argv[i]) == "--help" || std::string(argv[i]) == "-h") {
                 usage(std::cout);
+
                 return 0;
             }
             else {
@@ -40,13 +42,17 @@ namespace {
 
         if (args.empty()) {
             usage(std::cerr);
+
             return 2;
         }
 
         const Config config = load_config(config_path);
+
         curl_global_init(CURL_GLOBAL_DEFAULT);
+
         try {
             int result;
+
             if (args[0] == "dhcp") {
                 result = run_dhcp(config, {args.begin() + 1, args.end()});
             }
@@ -58,16 +64,18 @@ namespace {
             }
             else {
                 usage(std::cerr);
+
                 result = 2;
             }
+
             curl_global_cleanup();
+
             return result;
         } catch (...) {
             curl_global_cleanup();
             throw;
         }
     }
-
 } // namespace
 
 int main(int argc, char** argv) {
@@ -75,6 +83,7 @@ int main(int argc, char** argv) {
         return run(argc, argv);
     } catch (const std::exception& error) {
         std::cerr << "compalctl: " << error.what() << '\n';
+
         return 1;
     }
 }
