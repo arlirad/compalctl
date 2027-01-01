@@ -33,6 +33,24 @@ struct WirelessSecurity {
     std::string password_5g;
 };
 
+struct GuestNetwork {
+    std::string enabled;
+    std::string ssid;
+    std::string hidden;
+    std::string rekey;
+    std::string security;
+    std::string password;
+    std::string wpa_algorithm;
+};
+
+struct Client {
+    std::string hostname;
+    std::string mac;
+    std::string ipv4;
+    std::string ipv6;
+    std::string interface;
+};
+
 struct WpsStatus {
     std::string enabled_2g;
     std::string enabled_5g;
@@ -51,9 +69,12 @@ class RouterApi {
     std::vector<Reservation> reservations();
     WirelessStatus           wireless_status();
     WirelessSecurity         wireless_security();
+    GuestNetwork             guest_network();
+    std::vector<Client>      clients();
     WpsStatus                wps_status();
     void                     set_wps(bool enabled);
     void set_wireless_password(const std::string& band, const std::string& password);
+    void set_guest_network(const std::string& action, const std::string& password = {});
     void change_reservation(std::string_view action, const std::string& ip,
                             const std::string& mac);
 

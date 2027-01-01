@@ -19,6 +19,10 @@ namespace {
         return {};
     }
 
+    std::string xml_value_in_block(const std::string& block, const std::string& tag) {
+        return xml_value(block, tag);
+    }
+
     std::string trim(std::string value) {
         const auto first = value.find_first_not_of(" \t\r\n");
 
@@ -115,6 +119,48 @@ WirelessSecurity RouterApi::wireless_security() {
     return {xml_value(response, "PreSharedKey2g"), xml_value(response, "PreSharedKey5g")};
 }
 
+GuestNetwork RouterApi::guest_network() {
+    const auto response =
+        request("/xml/getter.xml", {{"token", token()}, {"fun", "307"}}, true);
+    std::vector<std::string> interfaces;
+    const std::regex         interface_pattern(R"(<Interface>([\s\S]*?)</Interface>)");
+
+    for (std::sregex_iterator it(response.begin(), response.end(), interface_pattern),
+         end;
+         it != end; ++it)
+        interfaces.push_back((*it)[1].str());
+
+    if (interfaces.size() < 3)
+        throw std::runtime_error("router returned no guest network information");
+
+    const auto& guest = interfaces[2];
+    return {xml_value_in_block(guest, "Enable2G"),
+            xml_value_in_block(guest, "BSSID2G"),
+            xml_value_in_block(guest, "HideNetwork2G"),
+            xml_value_in_block(guest, "GroupRekeyInterval2g"),
+            xml_value_in_block(guest, "SecurityMode2g"),
+            xml_value_in_block(guest, "PreSharedKey2g"),
+            xml_value_in_block(guest, "WpaAlgorithm2G")};
+}
+
+std::vector<Client> RouterApi::clients() {
+    const auto response =
+        request("/xml/getter.xml", {{"token", token()}, {"fun", "123"}}, true);
+    std::vector<Client> result;
+    const std::regex    client_pattern(R"(<clientinfo>([\s\S]*?)</clientinfo>)");
+
+    for (std::sregex_iterator it(response.begin(), response.end(), client_pattern), end;
+         it != end; ++it) {
+        const auto& block = (*it)[1].str();
+        result.push_back(
+            {xml_value_in_block(block, "hostname"), xml_value_in_block(block, "MACAddr"),
+             xml_value_in_block(block, "IPv4Addr"), xml_value_in_block(block, "IPv6Addr"),
+             xml_value_in_block(block, "interface")});
+    }
+
+    return result;
+}
+
 WpsStatus RouterApi::wps_status() {
     const auto response =
         request("/xml/getter.xml", {{"token", token()}, {"fun", "309"}}, true);
@@ -122,6 +168,36 @@ WpsStatus RouterApi::wps_status() {
     return {xml_value(response, "WpsEnable24G"), xml_value(response, "WpsEnable5G"),
             xml_value(response, "WpsEnablePBC"), xml_value(response, "WpsMethod24G"),
             xml_value(response, "WpsMethod5G")};
+}
+
+void RouterApi::set_guest_network(const std::string& action,
+                                  const std::string& password) {
+    if (action != "enable" && action != "disable" && action != "set-password")
+        throw std::runtime_error("unknown guest network action: " + action);
+
+    if (action == "set-password" && (password.size() < 8 || password.size() > 63))
+        throw std::runtime_error("guest Wi-Fi password must contain 8 to 63 characters");
+
+    const auto current  = guest_network();
+    const bool enabled  = action == "enable"    ? true
+                          : action == "disable" ? false
+                                                : current.enabled == "1";
+    const auto response = request(
+        "/xml/setter.xml",
+        {{"token", token()},
+         {"fun", "308"},
+         {"wlEnable", enabled ? "1" : "2"},
+         {"wlSsid", current.ssid},
+         {"wlHiden", current.hidden},
+         {"wlRekey", current.rekey},
+         {"wlSecurity", current.security.empty() ? "8" : current.security},
+         {"wlPSkey", action == "set-password" ? password : current.password},
+         {"wlWpaalg", current.wpa_algorithm.empty() ? "3" : current.wpa_algorithm}},
+        true);
+
+    if (!trim(response).empty())
+        throw std::runtime_error("router rejected the guest Wi-Fi change: " +
+                                 trim(response));
 }
 
 void RouterApi::set_wireless_password(const std::string& band,

@@ -39,6 +39,18 @@ namespace {
                                      : (security.password_5g.empty() ? "unset" : "set"))
                   << '\n';
     }
+
+    void print_guest(const GuestNetwork& guest) {
+        std::cout << "enabled: " << guest.enabled << '\n'
+                  << "ssid: " << guest.ssid << '\n'
+                  << "password: " << (guest.password.empty() ? "unset" : "set") << '\n';
+    }
+
+    void print_clients(const std::vector<Client>& clients) {
+        for (const auto& client : clients)
+            std::cout << client.ipv4 << '\t' << client.mac << '\t'
+                      << client.interface << '\t' << client.hostname << '\n';
+    }
 }
 
 int run_wlan(const Config& config, const std::vector<std::string>& args) {
@@ -77,9 +89,40 @@ int run_wlan(const Config& config, const std::vector<std::string>& args) {
                                  "status|show-passwords|set-password BAND PASSWORD");
     }
 
+    if (args[0] == "guest") {
+        RouterApi api(config);
+        api.login();
+
+        if (args.size() == 2 && args[1] == "status") {
+            print_guest(api.guest_network());
+            return 0;
+        }
+
+        if (args.size() == 2 && (args[1] == "enable" || args[1] == "disable")) {
+            api.set_guest_network(args[1]);
+            return 0;
+        }
+
+        if (args.size() == 3 && args[1] == "set-password") {
+            api.set_guest_network(args[1], args[2]);
+            return 0;
+        }
+
+        throw std::runtime_error(
+            "usage: compalctl wlan guest status|enable|disable|set-password PASSWORD");
+    }
+
+    if (args[0] == "clients" ||
+        (args[0] == "client" && args.size() == 2 && args[1] == "list")) {
+        RouterApi api(config);
+        api.login();
+        print_clients(api.clients());
+        return 0;
+    }
+
     if (args[0] != "wps" || args.size() != 2)
-        throw std::runtime_error("usage: compalctl wlan status|security ...|wps "
-                                 "status|wps enable|wps disable");
+        throw std::runtime_error(
+            "usage: compalctl wlan status|security ...|guest ...|clients|wps ...");
 
     RouterApi api(config);
 

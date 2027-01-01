@@ -13,6 +13,8 @@ configuration in a local YAML file.
  - **DHCP reservations**: List, add, and delete static IPv4 to MAC mappings.
  - **Wireless status**: Inspect 2.4 GHz and 5 GHz state, SSIDs, channels, and bandwidth.
  - **Wireless security**: Check, display, or change the 2.4 GHz and 5 GHz Wi-Fi passwords.
+ - **Guest Wi-Fi**: Inspect, enable, disable, or change the guest network password.
+ - **Connected clients**: List attached clients with IPv4, MAC, interface, and hostname.
  - **WPS control**: Inspect or enable and disable push button WPS.
  - **YAML configuration**: Stores the router host, scheme, password, and
    request timeout in a human readable file.
@@ -82,6 +84,8 @@ $EDITOR ~/.config/compalctl/config.yaml
 ./build/compalctl wlan security status
 ./build/compalctl wlan security show-passwords
 ./build/compalctl wlan security set-password 5g 'new-password'
+./build/compalctl wlan guest status
+./build/compalctl wlan clients
 ./build/compalctl wlan wps status
 ```
 
