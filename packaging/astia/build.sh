@@ -164,6 +164,7 @@ cmake -S "$root" -B "$build" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_TOOLCHAIN_FILE="$toolchain" \
     -DCMAKE_CXX_COMPILER="$wrapper" \
+    -DCMAKE_SKIP_RPATH=ON \
     -DBUILD_TESTING=OFF \
     -DCURL_INCLUDE_DIR="$sysroot/lib/include" \
     -DCURL_LIBRARY="$libcurl" \
